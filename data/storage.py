@@ -1,11 +1,14 @@
+import importlib
 import json
 import os
 from typing import List
 
+ValidationError = Exception
 try:
-    from pydantic import ValidationError
-except ImportError:
-    ValidationError = Exception
+    _pydantic = importlib.import_module("pydantic")
+    ValidationError = getattr(_pydantic, "ValidationError", Exception)
+except ModuleNotFoundError:
+    pass
 
 from models.user import User
 from models.project import Project
@@ -36,18 +39,19 @@ class DataStore:
         except Exception:
             self._create_empty()
             return
-        # Validate structure with pydantic schema; if invalid, back up file and reset
-        try:
-            DataSchema.parse_obj(d)
-        except ValidationError:
-            # backup bad file
-            bak = self.path + ".bak"
+        # Validate structure with pydantic schema if available; if invalid, back up file and reset
+        if DataSchema is not None:
             try:
-                os.replace(self.path, bak)
-            except Exception:
-                pass
-            self._create_empty()
-            return
+                DataSchema.parse_obj(d)
+            except ValidationError:
+                # backup bad file
+                bak = self.path + ".bak"
+                try:
+                    os.replace(self.path, bak)
+                except Exception:
+                    pass
+                self._create_empty()
+                return
         self.users = [User.from_dict(u) for u in d.get("users", [])]
         self.projects = [Project.from_dict(p) for p in d.get("projects", [])]
 
