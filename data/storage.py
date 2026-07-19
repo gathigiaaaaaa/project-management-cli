@@ -1,10 +1,20 @@
 import json
 import os
 from typing import List
+
+try:
+    from pydantic import ValidationError
+except ImportError:
+    ValidationError = Exception
+
 from models.user import User
 from models.project import Project
 from models.task import Task
-from models.schemas import DataSchema
+
+try:
+    from models.schemas import DataSchema
+except ImportError:
+    DataSchema = None
 
 
 class DataStore:

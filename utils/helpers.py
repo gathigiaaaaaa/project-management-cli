@@ -31,7 +31,7 @@ def parse_date(text: str | None) -> str | None:
         return None
     try:
         """Parse a free-form date and return ISO date string or None."""
-        dt = parse(text)
+        dt = parser.parse(text)
         return dt.date().isoformat()
     except Exception:
         return None
