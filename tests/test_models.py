@@ -2,6 +2,7 @@ import unittest
 from models.user import User
 from models.project import Project
 from models.task import Task
+from models.person import Person
 
 
 class ModelTests(unittest.TestCase):
@@ -26,6 +27,11 @@ class ModelTests(unittest.TestCase):
         self.assertIn(5, t.assigned_to)
         t.mark_done()
         self.assertEqual(t.status, "done")
+
+    def test_person_repr(self):
+        p = Person(name="Alice", email="a@example.com")
+        self.assertIn("Alice", repr(p))
+        self.assertIn("a@example.com", repr(p))
 
 
 if __name__ == "__main__":
